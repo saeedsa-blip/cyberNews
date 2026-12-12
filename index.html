@@ -92,6 +92,9 @@ td a:hover{text-decoration:underline}
 .row.hi .fill{background:var(--navy)}
 .row.hi .name{font-weight:600}
 .pct{font-family:var(--f-mono);font-size:12.5px;text-align:left;font-variant-numeric:tabular-nums}
+.row.rank{grid-template-columns:26px minmax(80px,32%) 1fr}
+.rk{width:24px;height:24px;border-radius:50%;background:var(--gold-soft);color:var(--gold-deep);font-family:var(--f-mono);font-size:12.5px;font-weight:600;display:grid;place-items:center}
+.row.rank:first-child .rk{background:var(--band);color:var(--on-band)}
 @keyframes grow{from{transform:scaleX(.02)}to{transform:scaleX(1)}}
 @media (prefers-reduced-motion:reduce){.fill{animation:none}}
 
@@ -103,7 +106,7 @@ td a:hover{text-decoration:underline}
 .legend i{width:12px;height:12px;border-radius:3px}
 .legend span:last-child{font-family:var(--f-mono);font-size:12.5px}
 
-.toolbar{display:grid;grid-template-columns:auto auto;justify-content:start;gap:12px;align-items:end;padding:16px;background:var(--paper);border:1px solid var(--line);border-radius:12px;margin-top:16px}
+.toolbar{display:grid;grid-template-columns:auto auto auto;justify-content:start;gap:12px;align-items:end;padding:16px;background:var(--paper);border:1px solid var(--line);border-radius:12px;margin-top:16px}
 @media (max-width:480px){.toolbar{grid-template-columns:1fr}.toolbar .btn{justify-content:center}.ptrigger{width:100%}}
 .picker{position:relative}
 .ptrigger{height:44px;display:inline-flex;gap:10px;align-items:center;padding:0 14px;background:var(--bg);border:1px solid var(--line);border-radius:8px;font:inherit;font-size:14px;font-weight:500;color:var(--ink);cursor:pointer;min-width:230px;max-width:100%}
@@ -145,6 +148,23 @@ td a:hover{text-decoration:underline}
 .status{grid-column:1 / -1;font-size:12.5px;color:var(--muted);margin:0;padding-top:10px;border-top:1px dashed var(--line)}
 .status.err{color:var(--crit)}
 .empty{padding:16px 0;color:var(--muted);font-size:14px;border-bottom:1px solid var(--line)}
+.btn.alt{background:var(--bg);color:var(--gold-deep);border:1px solid var(--gold)}
+.btn.alt:hover{background:var(--gold-soft)}
+.print-only{display:none}
+@page{size:A4;margin:14mm 12mm}
+@media print{
+  *{-webkit-print-color-adjust:exact;print-color-adjust:exact}
+  body::before,.toolbar,nav.tabs,.mode,.more,.pop{display:none!important}
+  body{background:#fff}
+  .wrap{max-width:none;padding:0}
+  .print-only{display:block;font-size:12px;color:var(--muted)}
+  #regional,#global,#trends,#charts{break-before:page}
+  .sec-head,article,tr,.chart,.pie-wrap{break-inside:avoid}
+  .sec-head{break-after:avoid}
+  .charts{grid-template-columns:1fr 1fr}
+  .fill{animation:none!important}
+  a{color:inherit}
+}
 footer{margin-top:40px;font-size:12.5px;color:var(--muted);border-top:2px solid var(--gold);padding-top:14px}
 h3,article p{text-align:right}
 h3 a{color:inherit;text-decoration:none}
@@ -162,6 +182,7 @@ h3 a:hover,h3 a:focus-visible{color:var(--gold-deep);text-decoration:underline;o
     <div class="eyebrow"><span class="demo">نشرة أسبوعية</span><span id="updated"></span><button type="button" class="mode" id="mode" aria-pressed="false"><svg class="moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/></svg><svg class="sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg><span id="modetxt">الوضع الداكن</span></button></div>
     <h1>راصد التهديدات <span>الأسبوعي</span></h1>
     <div class="week" id="week"></div>
+    <div class="print-only" id="printed"></div>
   </header>
 
   <form class="toolbar" id="range">
@@ -178,6 +199,7 @@ h3 a:hover,h3 a:focus-visible{color:var(--gold-deep);text-decoration:underline;o
       <input type="hidden" id="from"><input type="hidden" id="to">
     </div>
     <button class="btn" id="refresh" type="submit"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12a9 9 0 1 1-2.6-6.4"/><path d="M21 4v5h-5"/></svg>تحديث البيانات</button>
+    <button class="btn alt" id="pdf" type="button"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12"/><path d="M7 10l5 5 5-5"/><path d="M5 21h14"/></svg>حفظ PDF</button>
     <p class="status" id="status" aria-live="polite">جاري تحميل البيانات…</p>
   </form>
 
@@ -217,10 +239,10 @@ h3 a:hover,h3 a:focus-visible{color:var(--gold-deep);text-decoration:underline;o
   <section id="charts">
     <div class="sec-head"><h2>المؤشرات</h2><span class="count" id="intel-count"></span></div>
     <div class="charts">
-      <div class="chart"><h4><b>1</b>مؤشر استهداف الهجمات السيبرانية لكل دولة</h4><p class="sub">نسبة كل دولة من الاستهدافات المرصودة</p><div class="rows" id="c1"></div></div>
-      <div class="chart"><h4><b>2</b>أساليب الهجمات السيبرانية العالمية</h4><p class="sub">نسبة كل أسلوب من التقارير</p><div class="rows" id="c2"></div></div>
-      <div class="chart"><h4><b>3</b>الجهات الأكثر نشاطاً حسب إجمالي الهجمات</h4><p class="sub">مجموعات الاختراق أو عائلات البرمجيات الخبيثة</p><div class="rows" id="c3"></div></div>
-      <div class="chart"><h4><b>4</b>القطاعات المستهدفة عالمياً</h4><p class="sub">نسبة كل قطاع من الاستهدافات</p>
+      <div class="chart"><h4><b>1</b>مؤشر استهداف الهجمات السيبرانية لكل دولة</h4><p class="sub">نسبة كل دولة من الاستهدافات المرصودة · آخر 90 يوم</p><div class="rows" id="c1"></div></div>
+      <div class="chart"><h4><b>2</b>أساليب الهجمات السيبرانية العالمية</h4><p class="sub">نسبة كل أسلوب من التقارير · آخر 90 يوم</p><div class="rows" id="c2"></div></div>
+      <div class="chart"><h4><b>3</b>الجهات الأكثر نشاطاً حسب إجمالي الهجمات</h4><p class="sub">ترتيب المجموعات والبرمجيات الخبيثة حسب عدد التقارير · آخر 90 يوم</p><div class="rows" id="c3"></div></div>
+      <div class="chart"><h4><b>4</b>القطاعات المستهدفة عالمياً</h4><p class="sub">نسبة كل قطاع من الاستهدافات · آخر 90 يوم</p>
         <div class="pie-wrap" id="pie-wrap"><div class="pie" id="pie" role="img" aria-label="توزيع القطاعات المستهدفة"></div><div class="legend" id="legend"></div></div></div>
     </div>
   </section>
@@ -276,10 +298,12 @@ const methods=p=>{const txt=(p.tags.join(" ")+" "+p.name).toLowerCase();const ou
 const tally=list=>{const m=new Map();list.forEach(k=>k&&m.set(k,(m.get(k)||0)+1));const tot=[...m.values()].reduce((a,b)=>a+b,0);
   return {tot,rows:[...m.entries()].sort((a,b)=>b[1]-a[1]).map(([n,v])=>[n,Math.round(v/tot*1000)/10])}};
 
-function bars(id,list,hi,n=7){const el=$(id);const {tot,rows}=tally(list);
+function bars(id,list,hi,n=7,rank=false){const el=$(id);const {tot,rows}=tally(list);
   if(!tot){el.innerHTML='<p class="none">لا توجد بيانات كافية في هذه الفترة.</p>';return}
   const top=rows.slice(0,n),max=top[0][1];
-  el.innerHTML=top.map(([k,v])=>`<div class="row${k===hi?" hi":""}"><span class="name" dir="auto">${esc(k)}</span><div class="track"><div class="fill" style="width:${(v/max*100).toFixed(1)}%"></div></div><span class="pct">${Math.round(v)}%</span></div>`).join("");}
+  el.innerHTML=top.map(([k,v],i)=>{const bar=`<div class="track"><div class="fill" style="width:${(v/max*100).toFixed(1)}%"></div></div>`;
+    return rank?`<div class="row rank"><span class="rk">${i+1}</span><span class="name" dir="auto">${esc(k)}</span>${bar}</div>`
+      :`<div class="row${k===hi?" hi":""}"><span class="name" dir="auto">${esc(k)}</span>${bar}<span class="pct">${Math.round(v)}%</span></div>`}).join("");}
 
 function pie(list){const {tot,rows}=tally(list);
   if(!tot){$("pie").style.background="var(--line)";$("legend").innerHTML='<p class="none">لا توجد بيانات كافية في هذه الفترة.</p>';return}
@@ -303,11 +327,12 @@ function render(){
       +(list.length>LIMIT?`<div><button type="button" class="more" data-scope="${scope}">${expanded[scope]?"عرض أقل":`عرض الكل (${list.length})`}</button></div>`:"")
       :'<p class="empty">لا توجد أحداث في الفترة المختارة.</p>';
   });
-  const intel=S.intel.filter(p=>inRange(p.date));
-  $("intel-count").textContent=intel.length?`بناءً على ${intel.length} تقرير تهديد`:"";
+  const since=iso(new Date(TODAY.getFullYear(),TODAY.getMonth(),TODAY.getDate()-89));
+  const intel=S.intel.filter(p=>p.date>=since);
+  $("intel-count").textContent=intel.length?`بناءً على ${intel.length} تقرير تهديد · آخر 90 يوم`:"";
   bars("c1",intel.flatMap(p=>[...new Set(p.countries.map(country))]),"الإمارات");
   bars("c2",intel.flatMap(methods),null,7);
-  bars("c3",intel.map(p=>p.adversary||p.malware[0]||""),null,6);
+  bars("c3",intel.map(p=>p.adversary||p.malware[0]||""),null,6,true);
   pie(intel.flatMap(p=>[...new Set(p.industries.map(industry))]));
 }
 document.addEventListener("click",ev=>{const b=ev.target.closest(".more");if(!b)return;expanded[b.dataset.scope]=!expanded[b.dataset.scope];render();});
@@ -321,6 +346,17 @@ function renderStatic(){
 }
 
 const status=$("status"),btn=$("refresh");
+
+/* PDF: browser print → "Save as PDF". Shows every story in the period, always light mode. */
+(()=>{const root=document.documentElement;let saved=null;
+  const before=()=>{if(saved)return;saved={mode:root.getAttribute("data-mode"),exp:{...expanded}};
+    root.removeAttribute("data-mode");["local","regional","global"].forEach(k=>expanded[k]=true);render();
+    $("printed").textContent=`تاريخ الإصدار: ${fmt(new Date())}، ${hm(new Date())}`;};
+  const after=()=>{if(!saved)return;if(saved.mode)root.setAttribute("data-mode",saved.mode);
+    Object.keys(expanded).forEach(k=>delete expanded[k]);Object.assign(expanded,saved.exp);saved=null;render();};
+  window.addEventListener("beforeprint",before);window.addEventListener("afterprint",after);
+  $("pdf").addEventListener("click",()=>{before();setTimeout(()=>{try{window.print()}catch(e){setStatus("تعذّر فتح نافذة الطباعة. جرّب Ctrl + P.",true)}},50);});
+})();
 const setStatus=(msg,err)=>{status.textContent=msg;status.classList.toggle("err",!!err)};
 const stamp=u=>{if(!u)return;const d=new Date(u);$("updated").textContent=`آخر جمع للبيانات: ${fmt(d)}، ${hm(d)}`};
 
