@@ -92,7 +92,7 @@ td a:hover{text-decoration:underline}
 .row.hi .fill{background:var(--navy)}
 .row.hi .name{font-weight:600}
 .pct{font-family:var(--f-mono);font-size:12.5px;text-align:left;font-variant-numeric:tabular-nums}
-.row.rank{grid-template-columns:26px minmax(80px,32%) 1fr}
+.row.rank{grid-template-columns:26px 1fr;font-size:14.5px}
 .rk{width:24px;height:24px;border-radius:50%;background:var(--gold-soft);color:var(--gold-deep);font-family:var(--f-mono);font-size:12.5px;font-weight:600;display:grid;place-items:center}
 .row.rank:first-child .rk{background:var(--band);color:var(--on-band)}
 @keyframes grow{from{transform:scaleX(.02)}to{transform:scaleX(1)}}
@@ -302,7 +302,7 @@ function bars(id,list,hi,n=7,rank=false){const el=$(id);const {tot,rows}=tally(l
   if(!tot){el.innerHTML='<p class="none">لا توجد بيانات كافية في هذه الفترة.</p>';return}
   const top=rows.slice(0,n),max=top[0][1];
   el.innerHTML=top.map(([k,v],i)=>{const bar=`<div class="track"><div class="fill" style="width:${(v/max*100).toFixed(1)}%"></div></div>`;
-    return rank?`<div class="row rank"><span class="rk">${i+1}</span><span class="name" dir="auto">${esc(k)}</span>${bar}</div>`
+    return rank?`<div class="row rank"><span class="rk">${i+1}</span><span class="name" dir="auto">${esc(k)}</span></div>`
       :`<div class="row${k===hi?" hi":""}"><span class="name" dir="auto">${esc(k)}</span>${bar}<span class="pct">${Math.round(v)}%</span></div>`}).join("");}
 
 function pie(list){const {tot,rows}=tally(list);
